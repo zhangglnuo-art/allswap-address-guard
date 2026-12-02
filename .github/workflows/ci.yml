@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: typst-community/setup-typst@v4
+        with:
+          typst-version: "0.15.1"
+      - name: Compile unit tests & verify assertions
+        run: typst compile --root . tests/run_tests.typ /tmp/tests.pdf
+      - name: Compile @preview example via local package path
+        run: |
+          PKG_DIR="$HOME/.local/share/typst/packages/preview/allswap-address-guard/0.1.0"
+          mkdir -p "$(dirname "$PKG_DIR")"
+          ln -s "$PWD" "$PKG_DIR"
+          typst compile examples/audit-report.typ /tmp/audit-report.pdf
